@@ -63,40 +63,10 @@ return {
       { "<leader>oL", "<Cmd>Obsidian link_new<Cr>", desc = "Link to new note", mode = { "v" } },
     },
 
-    -- Scaffold the vault: create the folder structure and copy templates.
-    build = function()
-      local vault = vim.fn.expand("~/Documents/notes")
-
-      -- On WSL2, keep the vault on the Windows side (under the real Windows
-      -- "Documents" folder, so OneDrive can sync it) and expose it in Linux as
-      -- a symlink at ~/Documents/notes.
-      if vim.fn.has("wsl") == 1 and vim.uv.fs_lstat(vault) == nil then
-        -- Resolve the actual Documents path (honors OneDrive redirection).
-        local win_docs = vim.fn.trim(vim.fn.system({ "powershell.exe", "-NoProfile", "-Command", "[Environment]::GetFolderPath('MyDocuments')" }))
-        local target = vim.fn.trim(vim.fn.system({ "wslpath", "-u", win_docs })) .. "/notes"
-        vim.fn.mkdir(target, "p")
-        vim.fn.mkdir(vim.fs.dirname(vault), "p") -- ensure ~/Documents exists
-        vim.uv.fs_symlink(target, vault)
-      end
-
-      -- Create the folder structure so the vault is browsable right away.
-      for _, sub in ipairs({ "inbox", "notes", "daily", "assets", "templates" }) do
-        vim.fn.mkdir(vault .. "/" .. sub, "p")
-      end
-
-      -- Copy the templates shipped with this config into the vault, only the
-      -- ones that are missing so local edits in the vault are preserved.
-      -- Resolve via the runtimepath so it works regardless of where the config
-      -- physically lives (e.g. Nix/home-manager symlinks into the store).
-      local dst_dir = vault .. "/templates"
-      local srcs = vim.api.nvim_get_runtime_file("lua/plugins/util/obsidian/templates/*.md", true)
-      for _, src in ipairs(srcs) do
-        local dst = dst_dir .. "/" .. vim.fs.basename(src)
-        if vim.fn.filereadable(dst) == 0 then
-          vim.fn.writefile(vim.fn.readfile(src), dst)
-        end
-      end
-    end,
+    -- Vaults are git repositories cloned with ghq. Each vault ships its own
+    -- folder structure and templates, so nothing is scaffolded here.
+    -- Layout (Karpathy's LLM Wiki): `raw/` holds the user's notes,
+    -- `wiki/` is maintained by Claude Code.
 
     ---@module 'obsidian'
     ---@type obsidian.config
@@ -114,7 +84,7 @@ return {
       checkbox = { order = { " ", "/", "x" } },
 
       -- Default capture/fallback location for newly generated notes.
-      notes_subdir = "inbox",
+      notes_subdir = "raw/inbox",
 
       -- `link_new` and bare creations land next to the current note; the
       -- template customizations below override this per note type.
@@ -131,10 +101,8 @@ return {
 
         -- Selecting a template routes the new note to the matching folder.
         customizations = {
-          fleeting = { notes_subdir = "inbox" },
-          permanent = { notes_subdir = "notes" },
-          literature = { notes_subdir = "notes" },
-          moc = { notes_subdir = "notes" },
+          fleeting = { notes_subdir = "raw/inbox" },
+          permanent = { notes_subdir = "raw/notes" },
         },
       },
 
@@ -146,7 +114,7 @@ return {
 
       ---@type obsidian.config.DailyNotesOpts
       daily_notes = {
-        folder = "daily",
+        folder = "raw/daily",
         template = "daily.md",
         -- Tag daily notes via the built-in mechanism (matches the single-word
         -- type tags used elsewhere) instead of seeding it in the template,
@@ -159,10 +127,12 @@ return {
         folder = "assets",
       },
 
+      -- Personal vault. The work profile replaces this list from an overlay
+      -- (lua/plugins/util/work.lua) so work repository details stay out of here.
       workspaces = {
         {
           name = "notes",
-          path = "~/Documents/notes",
+          path = "~/ghq/github.com/drop-stones/notes",
           strict = true, -- use the `path` as the workspace/vault root
         },
       },

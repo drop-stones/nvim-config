@@ -1,6 +1,0 @@
----
-tags:
-  - permanent
----
-
-# {{title}}
