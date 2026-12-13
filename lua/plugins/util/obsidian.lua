@@ -99,6 +99,14 @@ return {
       templates = {
         folder = "templates",
 
+        -- `{{carryover}}` in the daily template copies unfinished tasks from the
+        -- most recent daily note. See lua/plugins/util/obsidian/carryover.lua.
+        substitutions = {
+          carryover = function(ctx)
+            return require("plugins.util.obsidian.carryover").substitute(ctx)
+          end,
+        },
+
         -- Selecting a template routes the new note to the matching folder.
         customizations = {
           fleeting = { notes_subdir = "raw/inbox" },
