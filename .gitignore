@@ -10,5 +10,5 @@ data
 lazy-lock.json
 lazyvim.json
 
-# ignore local files
-**/local.lua
+# ignore work-only overlays dropped in by work-config
+**/work.lua
