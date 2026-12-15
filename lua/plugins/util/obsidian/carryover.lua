@@ -5,7 +5,7 @@
 -- and returns its unfinished tasks (`[ ]` and `[/]`) from the `## Plan` and
 -- `## TODO` sections, so they land in the new note's `## TODO` section.
 -- Tasks keep their sub-headings and nesting.
--- Kept out of `plugins/util/*.lua` so lazy.nvim does not import it as a spec.
+-- lazy.nvim only imports `obsidian/init.lua` as a spec, not this module.
 
 local M = {}
 

@@ -3,7 +3,7 @@ return {
   { import = "lazyvim.plugins.extras.lang.markdown" },
   {
     -- We render markdown via render-markdown.nvim and disable obsidian.nvim's
-    -- built-in UI (see obsidian.lua) so two renderers don't compete. The LazyVim
+    -- built-in UI (see obsidian/init.lua) so two renderers don't compete. The LazyVim
     -- markdown extra turns checkbox rendering off (it assumed obsidian drew them),
     -- so re-enable it and mirror obsidian's bullet / checkbox states here.
     "MeanderingProgrammer/render-markdown.nvim",
