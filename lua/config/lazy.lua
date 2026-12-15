@@ -33,6 +33,8 @@ require("lazy").setup({
   -- background, which is noticeably slow on Windows. Check manually with `C`
   -- inside `:Lazy` instead.
   checker = { enabled = false },
+  -- No plugin here needs luarocks; disabling it silences the checkhealth error.
+  rocks = { enabled = false },
   performance = {
     rtp = {
       -- disable some rtp plugins
